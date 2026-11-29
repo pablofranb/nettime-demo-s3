@@ -3,7 +3,7 @@ import { todayISO, type ISODate } from './lib/dates'
 import { buildSeed, emptyData } from './lib/seed'
 import { load, newId, save, STORAGE_KEY } from './lib/storage'
 import type { AppData, ExpenseTemplate, Movement, PeriodKey, Settings, Shift } from './lib/types'
-import { eur } from './lib/format'
+import { dateShort, eur } from './lib/format'
 
 export type Toast = { id: number; text: string; tone: 'success' | 'error' | 'info' }
 
@@ -30,7 +30,8 @@ type Store = {
   /** Plantilla de gastos: guardar, borrar y apuntar con un toque */
   saveTemplate: (t: Omit<ExpenseTemplate, 'id'> & { id?: string }) => void
   deleteTemplate: (id: string) => void
-  addFromTemplate: (id: string) => void
+  /** Sin destino: hoy. Con destino: en esa jornada y con su fecha. */
+  addFromTemplate: (id: string, target?: { date: ISODate; shiftId: string }) => void
   /** Borra todo y deja la app a cero */
   resetDemo: () => void
   toasts: Toast[]
@@ -163,9 +164,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData((d) => ({ ...d, templates: d.templates.filter((t) => t.id !== id) }))
   }, [])
 
-  const addFromTemplate = useCallback((id: string) => {
+  const addFromTemplate = useCallback((id: string, target?: { date: ISODate; shiftId: string }) => {
     const t = data.templates.find((x) => x.id === id)
     if (!t) return
+    if (target) {
+      const sh = data.shifts.find((s) => s.id === target.shiftId)
+      saveMovement({ kind: 'expense', date: target.date, concept: t.concept, category: t.category, amount: t.amount, shiftId: target.shiftId })
+      notify(sh ? `${t.concept} · ${eur(t.amount)} apuntado en la jornada del ${dateShort(target.date)} (${sh.start}–${sh.end}).` : `${t.concept} · ${eur(t.amount)} apuntado.`)
+      return
+    }
     // Se asocia sola a la jornada de hoy si solo hay una
     const todays = data.shifts.filter((s) => s.date === today)
     const shiftId = todays.length === 1 ? todays[0].id : null

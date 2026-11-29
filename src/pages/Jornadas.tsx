@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarPlus, ChevronDown, Link2Off, Minus, Moon, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarClock, CalendarPlus, ChevronDown, Link2Off, Minus, Moon, Pencil, Plus, Trash2, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { MovementLine, Stat } from '../components/bits'
 import { Badge, Button, Card, CardTitle, ConfirmDialog, EmptyState, Help, IconButton, PageHeader, PeriodSelector, cx } from '../components/ui'
@@ -8,7 +8,7 @@ import type { Shift } from '../lib/types'
 import { useStore } from '../store'
 
 export default function Jornadas() {
-  const { data, today, period, openForm, deleteShift, notify } = useStore()
+  const { data, today, period, openForm, deleteShift, notify, addFromTemplate } = useStore()
   const [toDelete, setToDelete] = useState<Shift | null>(null)
   const [showAll, setShowAll] = useState(false)
   const [open, setOpen] = useState<Set<string>>(new Set())
@@ -111,6 +111,25 @@ export default function Jornadas() {
                       <Button size="sm" variant="primary" onClick={() => openForm({ type: 'movement', kind: 'income', date: s.date, shiftId: s.id })}><Plus className="size-3.5" aria-hidden /> Ingreso en esta jornada</Button>
                       <Button size="sm" onClick={() => openForm({ type: 'movement', kind: 'expense', date: s.date, shiftId: s.id })}><Minus className="size-3.5" aria-hidden /> Gasto en esta jornada</Button>
                     </div>
+                    {data.templates.length > 0 && (
+                      <div className="border-t border-line py-3">
+                        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink-2"><Zap className="size-3.5 text-expense" aria-hidden /> Desde tu plantilla · un toque y se apunta en esta jornada</p>
+                        <div className="flex flex-wrap gap-2">
+                          {data.templates.map((t) => (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => addFromTemplate(t.id, { date: s.date, shiftId: s.id })}
+                              aria-label={`Apuntar ${t.concept}, ${eur(t.amount)}, en la jornada del ${dateMed(s.date)}`}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong/70 bg-white pr-3 pl-1.5 text-sm font-semibold text-ink hover:border-ink/40 active:scale-[0.97]"
+                            >
+                              <span className="grid size-6 place-items-center rounded-full bg-expense text-white"><Plus className="size-3.5" aria-hidden /></span>
+                              {t.concept} <span className="num font-medium text-ink-2">{eur(t.amount)}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </li>
