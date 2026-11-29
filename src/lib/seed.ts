@@ -2,7 +2,7 @@
 // la misma fecha produce siempre los mismos registros.
 import { round2 } from './calc'
 import { addDays, daysInMonth, eachDay, weekdayMon0, type ISODate } from './dates'
-import type { AppData, Movement, Settings, Shift } from './types'
+import type { AppData, ExpenseTemplate, Movement, Settings, Shift } from './types'
 
 export const DEFAULT_SETTINGS: Settings = {
   name: 'Pablo Álvarez',
@@ -54,6 +54,14 @@ function hoursOf(p: Plan) {
   return (mins - p.breakMin) / 60
 }
 
+/** Plantilla de partida: gastos habituales de un taxista que el usuario puede cambiar o borrar. */
+export const DEFAULT_TEMPLATES: ExpenseTemplate[] = [
+  { id: 'p-repostaje', concept: 'Repostaje', category: 'Combustible', amount: 50 },
+  { id: 'p-lavado', concept: 'Lavado del taxi', category: 'Limpieza', amount: 12 },
+  { id: 'p-cafe', concept: 'Café', category: 'Otros', amount: 1.5 },
+]
+export const defaultTemplates = (): ExpenseTemplate[] => DEFAULT_TEMPLATES.map((t) => ({ ...t }))
+
 export function buildSeed(today: ISODate): AppData {
   const rand = mulberry32(Number(today.replaceAll('-', '')))
   const between = (a: number, b: number) => a + rand() * (b - a)
@@ -93,10 +101,10 @@ export function buildSeed(today: ISODate): AppData {
   movements.push({ id: id('m'), kind: 'expense', date: addDays(today, -26), concept: 'Cambio de aceite y filtros', category: 'Mantenimiento', amount: 186.5, shiftId: null })
 
   movements.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-  return { movements, shifts, settings: { ...DEFAULT_SETTINGS }, seededOn: today }
+  return { movements, shifts, settings: { ...DEFAULT_SETTINGS }, templates: defaultTemplates(), seededOn: today }
 }
 
 /** Arranque real: sin movimientos ni jornadas. Cuota e IRPF quedan con valores típicos (editables). */
 export function emptyData(today: ISODate): AppData {
-  return { movements: [], shifts: [], settings: { ...DEFAULT_SETTINGS, name: '', monthlyGoal: 0, setAside: 0 }, seededOn: today }
+  return { movements: [], shifts: [], settings: { ...DEFAULT_SETTINGS, name: '', monthlyGoal: 0, setAside: 0 }, templates: defaultTemplates(), seededOn: today }
 }

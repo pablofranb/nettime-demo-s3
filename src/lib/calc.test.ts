@@ -11,7 +11,7 @@ import type { AppData } from './types'
 const TODAY = '2026-11-02'
 
 function empty(): AppData {
-  return { movements: [], shifts: [], settings: { ...DEFAULT_SETTINGS }, seededOn: TODAY }
+  return { movements: [], shifts: [], settings: { ...DEFAULT_SETTINGS }, templates: [], seededOn: TODAY }
 }
 
 describe('jornadas', () => {

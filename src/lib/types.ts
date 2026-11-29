@@ -32,6 +32,15 @@ export type Expense = {
 
 export type Movement = Income | Expense
 
+/** Gasto guardado en la plantilla: se apunta con un toque */
+export type ExpenseTemplate = {
+  id: string
+  concept: string
+  category: string
+  /** Importe habitual */
+  amount: number
+}
+
 export type Shift = {
   id: string
   date: ISODate
@@ -64,6 +73,8 @@ export type AppData = {
   movements: Movement[]
   shifts: Shift[]
   settings: Settings
+  /** Plantilla de gastos habituales */
+  templates: ExpenseTemplate[]
   /** Fecha en que se generaron los datos de ejemplo */
   seededOn: ISODate
 }

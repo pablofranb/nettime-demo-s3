@@ -1,6 +1,7 @@
-import { CircleCheck, PiggyBank, TriangleAlert } from 'lucide-react'
+import { CircleCheck, PiggyBank, TriangleAlert, Zap } from 'lucide-react'
 import { useId, useMemo, useState, type FormEvent } from 'react'
 import { Progress, Stat } from '../components/bits'
+import { TemplateManager } from '../components/Templates'
 import { Button, Card, CardTitle, Field, PageHeader, PeriodSelector, cx, describedBy, inputCls } from '../components/ui'
 import { periodRange, round2, summarize } from '../lib/calc'
 import { eur, parseAmount } from '../lib/format'
@@ -96,7 +97,13 @@ export default function Impuestos() {
 
   return (
     <>
-      <PageHeader title="Hucha y ajustes" subtitle="Cuánto apartar para no llevarte sustos, y tus gastos fijos." />
+      <PageHeader title="Hucha y ajustes" subtitle="Cuánto apartar para no llevarte sustos, tus gastos fijos y tu plantilla de gastos." />
+
+      <Card aria-labelledby="plantilla" className="mb-4">
+        <CardTitle id="plantilla"><span className="inline-flex items-center gap-2"><Zap className="size-5 text-expense" aria-hidden /> Mi plantilla de gastos</span></CardTitle>
+        <p className="mb-4 text-sm text-ink-2">Tus gastos habituales. Aparecen como «Gastos rápidos» en el resumen y en movimientos: un toque y quedan apuntados con la fecha de hoy.</p>
+        <TemplateManager />
+      </Card>
 
       <p role="note" className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />

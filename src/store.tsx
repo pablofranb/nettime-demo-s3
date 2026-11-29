@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { todayISO, type ISODate } from './lib/dates'
 import { buildSeed, emptyData } from './lib/seed'
 import { load, newId, save, STORAGE_KEY } from './lib/storage'
-import type { AppData, Movement, PeriodKey, Settings, Shift } from './lib/types'
+import type { AppData, ExpenseTemplate, Movement, PeriodKey, Settings, Shift } from './lib/types'
+import { eur } from './lib/format'
 
 export type Toast = { id: number; text: string; tone: 'success' | 'error' | 'info' }
 
@@ -26,6 +27,10 @@ type Store = {
   saveShift: (s: Omit<Shift, 'id'> & { id?: string }, movementIds: string[]) => void
   deleteShift: (id: string) => void
   updateSettings: (patch: Partial<Settings>) => void
+  /** Plantilla de gastos: guardar, borrar y apuntar con un toque */
+  saveTemplate: (t: Omit<ExpenseTemplate, 'id'> & { id?: string }) => void
+  deleteTemplate: (id: string) => void
+  addFromTemplate: (id: string) => void
   /** Borra todo y deja la app a cero */
   resetDemo: () => void
   toasts: Toast[]
@@ -143,6 +148,31 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData((d) => ({ ...d, settings: { ...d.settings, ...patch } }))
   }, [])
 
+  const saveTemplate: Store['saveTemplate'] = useCallback((t) => {
+    setData((d) => {
+      if (t.id && d.templates.some((x) => x.id === t.id)) {
+        return { ...d, templates: d.templates.map((x) => (x.id === t.id ? { ...t, id: t.id } : x)) }
+      }
+      // Sin duplicados: mismo concepto y mismo importe es la misma plantilla
+      if (d.templates.some((x) => x.concept.toLowerCase() === t.concept.toLowerCase() && x.amount === t.amount)) return d
+      return { ...d, templates: [...d.templates, { ...t, id: t.id ?? newId('p') }] }
+    })
+  }, [])
+
+  const deleteTemplate = useCallback((id: string) => {
+    setData((d) => ({ ...d, templates: d.templates.filter((t) => t.id !== id) }))
+  }, [])
+
+  const addFromTemplate = useCallback((id: string) => {
+    const t = data.templates.find((x) => x.id === id)
+    if (!t) return
+    // Se asocia sola a la jornada de hoy si solo hay una
+    const todays = data.shifts.filter((s) => s.date === today)
+    const shiftId = todays.length === 1 ? todays[0].id : null
+    saveMovement({ kind: 'expense', date: today, concept: t.concept, category: t.category, amount: t.amount, shiftId })
+    notify(`${t.concept} · ${eur(t.amount)} apuntado hoy.`)
+  }, [data.templates, data.shifts, today, saveMovement, notify])
+
   const resetDemo = useCallback(() => {
     setData(emptyData(today))
     setPeriod('month')
@@ -192,7 +222,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value: Store = {
-    data, today, period, setPeriod, saveMovement, deleteMovement, saveShift, deleteShift, updateSettings, resetDemo,
+    data, today, period, setPeriod, saveMovement, deleteMovement, saveShift, deleteShift, updateSettings, saveTemplate, deleteTemplate, addFromTemplate, resetDemo,
     toasts, notify, dismiss, tourOpen, startTour, endTour, form, openForm: setForm, closeForm: () => setForm(null),
     presenting, startPresentation, exitPresentation, replaceData: setData,
   }

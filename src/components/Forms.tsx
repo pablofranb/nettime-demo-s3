@@ -43,7 +43,7 @@ function amountError(raw: string, label: string): string | undefined {
 // ───────────── Movimiento ─────────────
 
 function MovementForm({ req }: { req: Extract<FormRequest, { type: 'movement' }> }) {
-  const { data, today, saveMovement, closeForm, notify } = useStore()
+  const { data, today, saveMovement, saveTemplate, closeForm, notify } = useStore()
   const editing = req.movement
   const kind = editing?.kind ?? req.kind
   const isInc = kind === 'income'
@@ -60,6 +60,16 @@ function MovementForm({ req }: { req: Extract<FormRequest, { type: 'movement' }>
   const vatPct = editing?.kind === 'income' ? editing.vatRate : data.settings.vatPct
   const wantedShift = editing?.shiftId ?? req.shiftId ?? ''
   const [errors, setErrors] = useState<Record<string, string | undefined>>({})
+  // Plantilla: solo al añadir un gasto nuevo a mano
+  const withTemplate = !isInc && !editing && !req.autoplay
+  const [keepInTemplate, setKeepInTemplate] = useState(false)
+  const fromTemplate = (t: { concept: string; category: string; amount: number }) => {
+    setConcept(t.concept)
+    setCategory(t.category)
+    setAmount(toInput(t.amount))
+    setErrors({})
+    document.getElementById(f('amount'))?.focus()
+  }
 
   // Modo presentación: escribe el formulario en directo y guarda al terminar
   const auto = req.autoplay
@@ -139,7 +149,8 @@ function MovementForm({ req }: { req: Extract<FormRequest, { type: 'movement' }>
         ? { ...common, kind: 'income', source, base: baseFromTotal(value, vatPct), vatRate: vatPct }
         : { ...common, kind: 'expense', category, amount: value },
     )
-    notify(editing ? 'Cambios guardados. Los totales ya están actualizados.' : isInc ? 'Ingreso añadido. Revisa cómo cambian el disponible y la reserva.' : 'Gasto añadido. Los totales ya están actualizados.')
+    if (withTemplate && keepInTemplate) saveTemplate({ concept: common.concept, category, amount: value })
+    notify(editing ? 'Cambios guardados. Los totales ya están actualizados.' : isInc ? 'Ingreso añadido. Revisa cómo cambian el disponible y la reserva.' : withTemplate && keepInTemplate ? 'Gasto añadido y guardado en tu plantilla: la próxima vez, un toque.' : 'Gasto añadido. Los totales ya están actualizados.')
     closeForm()
   }
 
@@ -159,6 +170,18 @@ function MovementForm({ req }: { req: Extract<FormRequest, { type: 'movement' }>
     >
       <form id={f('form')} onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
         {auto && <AutoNote text={note} className="sm:col-span-2" />}
+        {withTemplate && data.templates.length > 0 && (
+          <div className="sm:col-span-2">
+            <p className="mb-2 text-sm font-medium text-ink-2">Desde tu plantilla</p>
+            <div className="flex flex-wrap gap-2">
+              {data.templates.map((t) => (
+                <button key={t.id} type="button" onClick={() => fromTemplate(t)} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line-strong/70 bg-canvas px-3 text-sm font-semibold text-ink hover:border-ink/40 active:scale-[0.97]">
+                  {t.concept} <span className="num font-medium text-ink-2">{eur(t.amount)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <Field id={f('date')} label="Fecha" error={errors.date}>
           <input id={f('date')} type="date" max={today} value={date} onChange={(e) => setDate(e.target.value)} className={inputCls(errors.date)} aria-invalid={!!errors.date} aria-describedby={describedBy(f('date'), errors.date)} />
         </Field>
@@ -190,6 +213,12 @@ function MovementForm({ req }: { req: Extract<FormRequest, { type: 'movement' }>
           <p className="num rounded-lg bg-income-50 px-3 py-2 text-sm text-income-700 sm:col-span-2">
             {eur(total)} cobrados = base {eur(basePreview)} + IVA {eur(round2((basePreview * vatPct) / 100))} ({vatPct} %). El IVA va a la reserva fiscal, no al disponible.
           </p>
+        )}
+        {withTemplate && (
+          <label htmlFor={f('keep')} className="flex cursor-pointer items-center gap-3 rounded-lg bg-canvas px-3 py-2.5 text-sm text-ink sm:col-span-2">
+            <input id={f('keep')} type="checkbox" checked={keepInTemplate} onChange={(e) => setKeepInTemplate(e.target.checked)} className="size-5 accent-[#1f9d6b]" />
+            <span><strong>Guardar en mi plantilla</strong> <span className="text-ink-2">· la próxima vez lo apuntas con un toque</span></span>
+          </label>
         )}
       </form>
     </Dialog>

@@ -1,11 +1,11 @@
 // Persistencia versionada en localStorage con recuperación segura.
 import { isValidISO, isValidTime, type ISODate } from './dates'
-import { emptyData } from './seed'
-import type { AppData, Movement, Settings, Shift } from './types'
+import { defaultTemplates, emptyData } from './seed'
+import type { AppData, ExpenseTemplate, Movement, Settings, Shift } from './types'
 
 // Clave nueva: quien abrió la demo del Sprint 2 (con datos de ejemplo guardados) empieza de cero.
 export const STORAGE_KEY = 'nettime-datos'
-export const STORAGE_VERSION = 3
+export const STORAGE_VERSION = 4
 
 type Stored = { version: number; data: AppData }
 
@@ -31,9 +31,14 @@ function validSettings(v: unknown): v is Settings {
     isNum(v.monthlyGoal) && isNum(v.setAside) && isNum(v.vatPct) && isNum(v.fixedMonthly) && isNum(v.appFeePct)
 }
 
+function validTemplate(v: unknown): v is ExpenseTemplate {
+  return isRec(v) && isStr(v.id) && isStr(v.concept) && isStr(v.category) && isNum(v.amount) && v.amount > 0
+}
+
 export function validateData(v: unknown): v is AppData {
   return isRec(v) && Array.isArray(v.movements) && v.movements.every(validMovement) &&
-    Array.isArray(v.shifts) && v.shifts.every(validShift) && validSettings(v.settings) && isValidISO(v.seededOn)
+    Array.isArray(v.shifts) && v.shifts.every(validShift) && validSettings(v.settings) &&
+    Array.isArray(v.templates) && v.templates.every(validTemplate) && isValidISO(v.seededOn)
 }
 
 /** Migraciones de versiones anteriores. */
@@ -48,6 +53,11 @@ function migrate(stored: { version: number; data: unknown }): unknown {
   if (version === 2 && isRec(data) && isRec(data.settings)) {
     data = { ...data, settings: { vatPct: 10, fixedMonthly: 0, appFeePct: 0, ...data.settings } }
     version = 3
+  }
+  // v3 → v4: plantilla de gastos (se empieza con la de partida)
+  if (version === 3 && isRec(data)) {
+    data = { templates: defaultTemplates(), ...data }
+    version = 4
   }
   return version === STORAGE_VERSION ? data : null
 }

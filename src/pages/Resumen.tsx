@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { Area, Bar, CartesianGrid, ComposedChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipContentProps } from 'recharts'
 import { MovementLine, Stat, Swatch } from '../components/bits'
 import { Counter } from '../components/Counter'
+import { QuickExpenses } from '../components/Templates'
 import { Button, Card, CardTitle, EmptyState, Help, PageHeader, PeriodSelector, cx } from '../components/ui'
 import { PERIOD_LABELS, dailySeries, inRange, periodRange, summarize, type DailyPoint, type Summary } from '../lib/calc'
 import { cap, dateMed, dateShort, eur, eur0, hoursLabel } from '../lib/format'
@@ -187,6 +188,7 @@ export default function Resumen() {
   return (
     <>
       <PageHeader title={`Hola, ${firstName}`} subtitle="Esto es lo que te queda después de gastos, cuota e impuestos." actions={<QuickActions />} />
+      <QuickExpenses className="mb-4" />
       <div className="mb-5"><PeriodSelector /></div>
 
       <div className="stagger space-y-4">

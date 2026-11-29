@@ -7,6 +7,7 @@ import { PERIOD_LABELS, inRange, isIncome, periodRange, round2 } from '../lib/ca
 import { dateNum, eur, movementsToCSV } from '../lib/format'
 import { EXPENSE_CATEGORIES, INCOME_SOURCES, type Movement } from '../lib/types'
 import { useStore } from '../store'
+import { QuickExpenses } from '../components/Templates'
 
 type KindFilter = 'all' | 'income' | 'expense'
 
@@ -65,6 +66,7 @@ export default function Movimientos() {
           </>
         }
       />
+      <QuickExpenses className="mb-4" />
       <div className="mb-4"><PeriodSelector /></div>
 
       <Card className="mb-4 !p-3 sm:!p-4">
