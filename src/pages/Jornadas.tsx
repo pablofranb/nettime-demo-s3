@@ -1,7 +1,7 @@
-import { CalendarClock, CalendarPlus, Link2Off, Moon, Pencil, Trash2 } from 'lucide-react'
+import { CalendarClock, CalendarPlus, ChevronDown, Link2Off, Minus, Moon, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { MovementLine, Stat } from '../components/bits'
-import { Badge, Button, Card, CardTitle, ConfirmDialog, EmptyState, Help, IconButton, PageHeader, PeriodSelector } from '../components/ui'
+import { Badge, Button, Card, CardTitle, ConfirmDialog, EmptyState, Help, IconButton, PageHeader, PeriodSelector, cx } from '../components/ui'
 import { PERIOD_LABELS, crossesMidnight, dayPartOf, inRange, periodRange, shiftStats, unassignedMovements } from '../lib/calc'
 import { cap, dateMed, eur, hoursLabel, perHour } from '../lib/format'
 import type { Shift } from '../lib/types'
@@ -11,6 +11,14 @@ export default function Jornadas() {
   const { data, today, period, openForm, deleteShift, notify } = useStore()
   const [toDelete, setToDelete] = useState<Shift | null>(null)
   const [showAll, setShowAll] = useState(false)
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const toggle = (id: string) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  // Movimientos de cada jornada, para enseñar qué incluye
+  const byShift = useMemo(() => {
+    const m = new Map<string, typeof data.movements>()
+    for (const mv of data.movements) if (mv.shiftId) m.set(mv.shiftId, [...(m.get(mv.shiftId) ?? []), mv])
+    return m
+  }, [data.movements])
 
   const range = useMemo(() => periodRange(period, today, data), [period, today, data])
   const stats = useMemo(() => shiftStats(data), [data])
@@ -54,7 +62,8 @@ export default function Jornadas() {
         ) : (
           <ul className="divide-y divide-line">
             {list.map(({ shift: s, hours: h, incomeBase, expenses, marginPerHour, movementCount }) => (
-              <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap">
+              <li key={s.id} className="px-4 py-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
                 <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium text-ink">{cap(dateMed(s.date))}</p>
@@ -79,6 +88,31 @@ export default function Jornadas() {
                   <IconButton label={`Editar jornada del ${dateMed(s.date)}`} onClick={() => openForm({ type: 'shift', shift: s })}><Pencil className="size-4" aria-hidden /></IconButton>
                   <IconButton label={`Eliminar jornada del ${dateMed(s.date)}`} onClick={() => setToDelete(s)}><Trash2 className="size-4" aria-hidden /></IconButton>
                 </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggle(s.id)}
+                  aria-expanded={open.has(s.id)}
+                  className={cx('mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors', movementCount ? 'bg-brand-50 text-brand-700 hover:bg-brand-100' : 'bg-amber-50 text-amber-900 hover:bg-amber-100')}
+                >
+                  <ChevronDown className={cx('size-3.5 transition-transform', open.has(s.id) && 'rotate-180')} aria-hidden />
+                  {movementCount ? `Qué incluye · ${movementCount} ${movementCount === 1 ? 'movimiento' : 'movimientos'}` : 'Vacía · añade lo que cobraste'}
+                </button>
+                {open.has(s.id) && (
+                  <div className="mt-2 rounded-xl border border-line bg-canvas/60 px-3">
+                    {movementCount > 0 && (
+                      <ul className="divide-y divide-line">
+                        {(byShift.get(s.id) ?? []).map((m) => (
+                          <MovementLine key={m.id} m={m} hideShift onEdit={() => openForm({ type: 'movement', kind: m.kind, movement: m })} />
+                        ))}
+                      </ul>
+                    )}
+                    <div className="flex flex-wrap gap-2 py-3">
+                      <Button size="sm" variant="primary" onClick={() => openForm({ type: 'movement', kind: 'income', date: s.date, shiftId: s.id })}><Plus className="size-3.5" aria-hidden /> Ingreso en esta jornada</Button>
+                      <Button size="sm" onClick={() => openForm({ type: 'movement', kind: 'expense', date: s.date, shiftId: s.id })}><Minus className="size-3.5" aria-hidden /> Gasto en esta jornada</Button>
+                    </div>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

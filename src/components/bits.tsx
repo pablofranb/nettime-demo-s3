@@ -1,8 +1,9 @@
-import { ArrowDownRight, ArrowUpRight, Pencil, Trash2 } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Link2, Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { isIncome, vatOf } from '../lib/calc'
-import { dateMed, eur } from '../lib/format'
-import type { Movement } from '../lib/types'
+import { dateMed, dateShort, eur } from '../lib/format'
+import type { Movement, Shift } from '../lib/types'
+import { useStore } from '../store'
 import { IconButton, cx } from './ui'
 
 export type Tone = 'neutral' | 'income' | 'expense' | 'margin' | 'reserve'
@@ -62,7 +63,24 @@ export function VatNote({ m }: { m: Movement }) {
   return <span className="num text-xs text-ink-3">+ {eur(vatOf(m))} IVA ({m.vatRate} %)</span>
 }
 
-export function MovementLine({ m, onEdit, onDelete }: { m: Movement; onEdit?: () => void; onDelete?: () => void }) {
+/** «Jornada 06:30–14:30» (y la fecha si no es la del movimiento). */
+export function shiftLabel(s: Shift, date?: string) {
+  return `Jornada ${s.start}–${s.end}${date && s.date !== date ? ` del ${dateShort(s.date)}` : ''}`
+}
+
+/** Etiqueta pequeña con la jornada a la que pertenece un movimiento. */
+export function ShiftTag({ m, className }: { m: Movement; className?: string }) {
+  const { data } = useStore()
+  const s = m.shiftId ? data.shifts.find((x) => x.id === m.shiftId) : undefined
+  if (!s) return null
+  return (
+    <span className={cx('inline-flex items-center gap-1 text-xs font-medium text-brand-700', className)}>
+      <Link2 className="size-3" aria-hidden /> {shiftLabel(s, m.date)}
+    </span>
+  )
+}
+
+export function MovementLine({ m, onEdit, onDelete, hideShift }: { m: Movement; onEdit?: () => void; onDelete?: () => void; hideShift?: boolean }) {
   const inc = isIncome(m)
   return (
     <li className="flex items-center gap-3 py-3">
@@ -74,6 +92,7 @@ export function MovementLine({ m, onEdit, onDelete }: { m: Movement; onEdit?: ()
         <p className="truncate text-xs text-ink-3">
           {dateMed(m.date)} · <span className="sr-only">{inc ? 'Ingreso' : 'Gasto'}, </span>{inc ? m.source : m.category}
         </p>
+        {!hideShift && <ShiftTag m={m} />}
       </div>
       <div className="flex flex-col items-end">
         <Amount m={m} className="text-[15px]" />

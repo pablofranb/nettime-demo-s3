@@ -1,6 +1,6 @@
-import { Download, Link2, Minus, Plus, Search, SearchX } from 'lucide-react'
+import { Download, Minus, Plus, Search, SearchX } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
-import { Amount, KindTag, MovementLine, VatNote } from '../components/bits'
+import { Amount, KindTag, MovementLine, ShiftTag, VatNote } from '../components/bits'
 import { Button, Card, ConfirmDialog, EmptyState, IconButton, PageHeader, PeriodSelector, inputCls } from '../components/ui'
 import { Pencil, Trash2 } from 'lucide-react'
 import { PERIOD_LABELS, inRange, isIncome, periodRange, round2 } from '../lib/calc'
@@ -20,7 +20,6 @@ export default function Movimientos() {
   const [toDelete, setToDelete] = useState<Movement | null>(null)
 
   const range = useMemo(() => periodRange(period, today, data), [period, today, data])
-  const shiftIds = useMemo(() => new Set(data.shifts.map((s) => s.id)), [data.shifts])
 
   const cats = kind === 'income' ? [...INCOME_SOURCES] : kind === 'expense' ? [...EXPENSE_CATEGORIES] : [...INCOME_SOURCES, ...EXPENSE_CATEGORIES]
   const catValid = cat === '' || cats.includes(cat as never)
@@ -136,9 +135,7 @@ export default function Movimientos() {
                       <td className="num px-4 py-2.5 whitespace-nowrap text-ink-2">{dateNum(m.date)}</td>
                       <td className="max-w-[280px] px-4 py-2.5">
                         <span className="block truncate font-medium text-ink">{m.concept}</span>
-                        {m.shiftId && shiftIds.has(m.shiftId) && (
-                          <span className="inline-flex items-center gap-1 text-xs text-ink-3"><Link2 className="size-3" aria-hidden /> En una jornada</span>
-                        )}
+                        <ShiftTag m={m} />
                       </td>
                       <td className="px-4 py-2.5"><KindTag m={m} /></td>
                       <td className="px-4 py-2.5 text-ink-2">{isIncome(m) ? m.source : m.category}</td>

@@ -170,7 +170,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const todays = data.shifts.filter((s) => s.date === today)
     const shiftId = todays.length === 1 ? todays[0].id : null
     saveMovement({ kind: 'expense', date: today, concept: t.concept, category: t.category, amount: t.amount, shiftId })
-    notify(`${t.concept} · ${eur(t.amount)} apuntado hoy.`)
+    const sh = shiftId ? todays[0] : null
+    notify(sh ? `${t.concept} · ${eur(t.amount)} apuntado en tu jornada de hoy (${sh.start}–${sh.end}).` : `${t.concept} · ${eur(t.amount)} apuntado hoy.`)
   }, [data.templates, data.shifts, today, saveMovement, notify])
 
   const resetDemo = useCallback(() => {

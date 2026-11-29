@@ -1,4 +1,4 @@
-import { Moon } from 'lucide-react'
+import { CalendarX2, Link2, Moon } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { baseFromTotal, crossesMidnight, effectiveMinutes, round2, totalOf, validateShiftTimes } from '../lib/calc'
 import { addDays, isValidISO, isValidTime, type ISODate } from '../lib/dates'
@@ -126,6 +126,9 @@ function MovementForm({ req }: { req: Extract<FormRequest, { type: 'movement' }>
   const autoShift = shifts.find((s) => s.id === wantedShift)?.id
     ?? (sameDay.length === 1 ? sameDay[0].id : sameDay.length === 0 && shifts.length === 1 ? shifts[0].id : null)
 
+  const linkedShift = autoShift ? shifts.find((s) => s.id === autoShift) : undefined
+  const dayLabel = date === today ? 'de hoy' : date === addDays(today, -1) ? 'de ayer' : `del ${date.split('-').reverse().slice(0, 2).join('/')}`
+
   const total = parseAmount(amount)
   const basePreview = isInc && total !== null ? baseFromTotal(total, vatPct) : 0
 
@@ -197,6 +200,15 @@ function MovementForm({ req }: { req: Extract<FormRequest, { type: 'movement' }>
               {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </Field>
+        )}
+        {!auto && isValidISO(date) && (
+          <p aria-live="polite" className={cx('flex items-center gap-2 rounded-lg px-3 py-2 text-sm sm:col-span-2', linkedShift ? 'bg-brand-50 text-brand-700' : 'bg-amber-50 text-amber-900')}>
+            {linkedShift ? (
+              <><Link2 className="size-4 shrink-0" aria-hidden /><span>Va a tu jornada {dayLabel}, <strong className="num">{linkedShift.start}–{linkedShift.end}</strong></span></>
+            ) : (
+              <><CalendarX2 className="size-4 shrink-0" aria-hidden /><span>{sameDay.length > 1 ? 'Ese día tiene dos jornadas: quedará sin asociar.' : `No hay jornada ${dayLabel}: quedará sin asociar hasta que la registres.`}</span></>
+            )}
+          </p>
         )}
         <div className="sm:col-span-2">
           <Field id={f('concept')} label="Concepto (opcional)" error={errors.concept}>
