@@ -1,5 +1,5 @@
 import { CalendarClock, CalendarPlus, ChevronDown, Link2Off, Minus, Moon, Pencil, Plus, Trash2, Zap } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { MovementLine, Stat } from '../components/bits'
 import { Badge, Button, Card, CardTitle, ConfirmDialog, EmptyState, Help, IconButton, PageHeader, PeriodSelector, cx } from '../components/ui'
 import { PERIOD_LABELS, crossesMidnight, dayPartOf, inRange, periodRange, shiftStats, unassignedMovements } from '../lib/calc'
@@ -8,7 +8,7 @@ import type { Shift } from '../lib/types'
 import { useStore } from '../store'
 
 export default function Jornadas() {
-  const { data, today, period, openForm, deleteShift, notify, addFromTemplate } = useStore()
+  const { data, today, period, openForm, deleteShift, notify, addFromTemplate, tourOpen } = useStore()
   const [toDelete, setToDelete] = useState<Shift | null>(null)
   const [showAll, setShowAll] = useState(false)
   const [open, setOpen] = useState<Set<string>>(new Set())
@@ -27,6 +27,12 @@ export default function Jornadas() {
     [stats, range],
   )
   const loose = useMemo(() => unassignedMovements(data).filter((m) => inRange(m.date, range)).sort((a, b) => (a.date < b.date ? 1 : -1)), [data, range])
+
+  // Tutorial: la primera jornada se enseña abierta
+  const firstId = list[0]?.shift.id
+  useEffect(() => {
+    if (tourOpen && firstId) setOpen(new Set([firstId]))
+  }, [tourOpen, firstId])
 
   const hours = list.reduce((a, s) => a + s.hours, 0)
   const margin = list.reduce((a, s) => a + s.margin, 0)
@@ -61,8 +67,8 @@ export default function Jornadas() {
           </EmptyState>
         ) : (
           <ul className="divide-y divide-line">
-            {list.map(({ shift: s, hours: h, incomeBase, expenses, marginPerHour, movementCount }) => (
-              <li key={s.id} className="px-4 py-3">
+            {list.map(({ shift: s, hours: h, incomeBase, expenses, marginPerHour, movementCount }, idx) => (
+              <li key={s.id} className="px-4 py-3" data-tour={idx === 0 ? 'jornada' : undefined}>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:flex-nowrap">
                 <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                   <div className="flex flex-wrap items-center gap-2">

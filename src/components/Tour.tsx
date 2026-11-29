@@ -28,7 +28,7 @@ const STEPS: Step[] = [
     target: 'actions',
     route: 'resumen',
     title: 'Registra en segundos',
-    body: 'Al acabar el día, apunta el total del taxímetro (con IVA, NetTime lo separa solo) y la hora de inicio y de fin. Los gastos, cuando repostes. Los totales cambian al guardar.',
+    body: 'Al acabar el día, apunta el total del taxímetro (con IVA, NetTime lo separa solo) y la hora de inicio y de fin. Al apuntar algo, el formulario te dice a qué jornada va.',
   },
   {
     target: 'quick',
@@ -43,10 +43,16 @@ const STEPS: Step[] = [
     body: 'El desglose muestra qué se lleva cada parte: gastos, fijos, comisión de apps, cuota y reserva de IRPF. El IVA va aparte porque no es tuyo.',
   },
   {
+    target: 'jornada',
+    route: 'jornadas',
+    title: 'Qué incluye cada jornada',
+    body: 'Ábrela y ves lo que cobraste y gastaste en ella. Desde aquí añades un ingreso o un gasto a esa jornada, aunque sea de otro día, o apuntas con un toque un gasto de tu plantilla.',
+  },
+  {
     target: 'plantilla',
     route: 'impuestos',
     title: 'Tu plantilla, a tu medida',
-    body: 'Añade un gasto habitual con nombre, categoría e importe. Para quitarlo de la plantilla, pulsa su papelera. ¿Apuntaste uno por error? Bórralo en «Movimientos» con la papelera de esa fila.',
+    body: 'Añade un gasto habitual con nombre, categoría e importe y te saldrá en el resumen, en movimientos y dentro de cada jornada. Para quitarlo, pulsa su papelera. ¿Apuntaste uno por error? Bórralo en «Movimientos».',
   },
   {
     target: 'semaforo',
@@ -174,10 +180,12 @@ export function Tour() {
   if (!rect) {
     style = { left: (vw - Math.min(440, vw - 24)) / 2, top: Math.max(24, vh / 2 - 200), width: Math.min(440, vw - 24) }
   } else {
+    // Altura real de la tarjeta (los textos largos ocupan más que el mínimo)
+    const CH = Math.max(230, card.current?.offsetHeight ?? 0)
     const below = rect.top + rect.height + 12
-    const fitsBelow = below + 230 < vh
+    const fitsBelow = below + CH < vh
     const left = Math.min(Math.max(12, rect.left), vw - W - 12)
-    style = fitsBelow ? { left, top: below, width: W } : { left, top: Math.max(12, rect.top - 12 - 230), width: W }
+    style = fitsBelow ? { left, top: below, width: W } : { left, top: Math.max(12, rect.top - 12 - CH), width: W }
     // Objetivo muy alto (barra lateral): tarjeta a su derecha
     if (rect.height > vh * 0.5 && rect.left + rect.width + W + 24 < vw) {
       style = { left: rect.left + rect.width + 12, top: Math.min(Math.max(12, rect.top), vh - 260), width: W }
