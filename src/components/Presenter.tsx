@@ -57,7 +57,7 @@ type Step = {
 }
 
 const STEPS: Step[] = [
-  { title: 'Este es Pablo, taxista en Madrid', caption: 'Arriba, en grande, lo que de verdad le queda: lo facturado menos gastos, fijos, cuota de autónomos y reserva de IRPF. Debajo, cuánto es por cada hora.', route: 'resumen', highlight: 'hero', actions: 0 },
+  { title: 'Este es Carlos, taxista en Madrid', caption: 'Arriba, en grande, lo que de verdad le queda: lo facturado menos gastos, fijos, cuota de autónomos y reserva de IRPF. Debajo, cuánto es por cada hora.', route: 'resumen', highlight: 'hero', actions: 0 },
   { title: 'Acaba el turno y apunta lo cobrado', caption: 'Pulsa «Añadir ingreso» y escribe el total del taxímetro, tal cual. El IVA lo separa NetTime.', after: 'Ingreso guardado: el disponible sube, pero solo la parte que es suya. El IVA y el IRPF van aparte.', route: 'resumen', highlight: 'hero', actions: 1, animate: 'inc' },
   { title: 'Ha repostado: apunta el gasto', caption: 'Pulsa «Añadir gasto» y elige la categoría.', after: 'Gasto guardado: se descuenta al momento de lo que le queda.', route: 'resumen', highlight: 'hero', actions: 2, animate: 'gas' },
   { title: 'Registra su jornada', caption: 'Pulsa «Registrar jornada»: hora de inicio y de fin. Lo que apuntó hoy se asocia solo.', after: 'Con las horas trabajadas, NetTime ya sabe cuánto le queda por cada hora.', route: 'resumen', highlight: 'hero', actions: 3, animate: 'shift' },

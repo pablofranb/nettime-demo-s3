@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { todayISO, type ISODate } from './lib/dates'
-import { buildSeed, emptyData } from './lib/seed'
+import { buildSeed, emptyData, seedUntilYesterday } from './lib/seed'
 import { load, newId, save, STORAGE_KEY } from './lib/storage'
 import type { AppData, ExpenseTemplate, Movement, PeriodKey, Settings, Shift } from './lib/types'
 import { dateShort, eur } from './lib/format'
@@ -95,6 +95,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!ok && !saveFailed.current) notify('No se pueden guardar los cambios en este navegador.', 'error')
     saveFailed.current = !ok
   }, [data, notify, presenting, tourOpen])
+
+  // Enlace del equipo #/ejemplo: carga el mes de ejemplo de Carlos como datos propios (sin nada hoy) para la demo en directo
+  useEffect(() => {
+    const check = () => {
+      if (window.location.hash !== '#/ejemplo') return
+      tourSnap.current = null
+      snapshot.current = null
+      setPresenting(false)
+      setTourOpen(false)
+      setForm(null)
+      try {
+        localStorage.setItem(TOUR_KEY, '1')
+      } catch {
+        // sin almacenamiento: solo dura esta sesión
+      }
+      setData(seedUntilYesterday(today))
+      setPeriod('week')
+      window.location.hash = '#/resumen'
+    }
+    check()
+    window.addEventListener('hashchange', check)
+    return () => window.removeEventListener('hashchange', check)
+  }, [today])
 
   // Otra pestaña ha cambiado los datos
   useEffect(() => {

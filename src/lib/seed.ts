@@ -5,7 +5,7 @@ import { addDays, daysInMonth, eachDay, weekdayMon0, type ISODate } from './date
 import type { AppData, ExpenseTemplate, Movement, Settings, Shift } from './types'
 
 export const DEFAULT_SETTINGS: Settings = {
-  name: 'Pablo Álvarez',
+  name: 'Carlos',
   activity: 'Taxi en Madrid · autónomo sin empleados',
   monthlyQuota: 310,
   irpfPct: 15,
@@ -102,6 +102,12 @@ export function buildSeed(today: ISODate): AppData {
 
   movements.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
   return { movements, shifts, settings: { ...DEFAULT_SETTINGS }, templates: defaultTemplates(), seededOn: today }
+}
+
+/** Datos de ejemplo sin nada registrado hoy: para hacer la demo en directo sobre un mes de historia (enlace #/ejemplo). */
+export function seedUntilYesterday(today: ISODate): AppData {
+  const seed = buildSeed(today)
+  return { ...seed, shifts: seed.shifts.filter((s) => s.date !== today), movements: seed.movements.filter((m) => m.date !== today) }
 }
 
 /** Arranque real: sin movimientos ni jornadas. Cuota e IRPF quedan con valores típicos (editables). */
