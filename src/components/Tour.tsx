@@ -4,7 +4,8 @@ import { useStore } from '../store'
 import { Logo } from './Layout'
 import { cx } from './ui'
 
-type Step = { target?: string; title: string; body: string }
+/** route: pantalla a la que lleva el paso (el tutorial puede recorrer varias). */
+type Step = { target?: string; route?: string; title: string; body: string }
 
 const STEPS: Step[] = [
   {
@@ -13,28 +14,50 @@ const STEPS: Step[] = [
   },
   {
     target: 'hero',
+    route: 'resumen',
     title: 'Deja de trabajar a ciegas',
     body: 'Lo que facturas por hora no es lo que te queda. Aquí ves tu disponible después de gastos, gastos fijos, comisión de apps, cuota de autónomos y reserva de IRPF, y cuánto es por cada hora trabajada.',
   },
   {
     target: 'period',
+    route: 'resumen',
     title: 'Elige qué periodo mirar',
     body: 'Cambia entre esta semana, este mes o todo el historial. Todas las cifras de la pantalla se recalculan al momento.',
   },
   {
     target: 'actions',
+    route: 'resumen',
     title: 'Registra en segundos',
     body: 'Al acabar el día, apunta el total del taxímetro (con IVA, NetTime lo separa solo) y la hora de inicio y de fin. Los gastos, cuando repostes. Los totales cambian al guardar.',
   },
   {
+    target: 'quick',
+    route: 'resumen',
+    title: 'Tus gastos de siempre, con un toque',
+    body: 'El repostaje, el lavado, el café… Toca uno y queda apuntado con la fecha de hoy. Al añadir un gasto a mano, marca «Guardar en mi plantilla» y la próxima vez será un toque.',
+  },
+  {
     target: 'breakdown',
+    route: 'resumen',
     title: 'De lo que facturas a lo que te queda',
     body: 'El desglose muestra qué se lleva cada parte: gastos, fijos, comisión de apps, cuota y reserva de IRPF. El IVA va aparte porque no es tuyo.',
   },
   {
+    target: 'plantilla',
+    route: 'impuestos',
+    title: 'Tu plantilla, a tu medida',
+    body: 'Añade un gasto habitual con nombre, categoría e importe. Para quitarlo de la plantilla, pulsa su papelera. ¿Apuntaste uno por error? Bórralo en «Movimientos» con la papelera de esa fila.',
+  },
+  {
+    target: 'semaforo',
+    route: 'rentabilidad',
+    title: 'Cuándo te compensa trabajar',
+    body: 'Con tu historial, NetTime compara cuánto te queda por hora cada día. Verde: por encima de tu media. Ámbar: en tu media. Rojo: los días que menos te rinden.',
+  },
+  {
     target: 'nav',
-    title: 'Tus gastos fijos, una sola vez',
-    body: 'En «Hucha y ajustes» pones el seguro, la emisora y la comisión de las apps, y ves cuánto apartar para Hacienda.',
+    title: 'Todo, a un toque',
+    body: 'Desde aquí vas al resumen, tus movimientos, tus jornadas, la hucha con tus ajustes y los días y horarios que más te rinden.',
   },
   {
     target: 'help',
@@ -86,6 +109,18 @@ export function Tour() {
     setRect({ top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 })
   }, [step])
 
+  // Cambiar de pantalla si el paso lo pide; al cambiar, se mide cuando la pantalla nueva ya está pintada
+  const [routeTick, setRouteTick] = useState(0)
+  useEffect(() => {
+    if (!tourOpen || !step?.route) return
+    const want = `#/${step.route}`
+    if (window.location.hash !== want) {
+      window.location.hash = want
+      const t = window.setTimeout(() => setRouteTick((n) => n + 1), 120)
+      return () => window.clearTimeout(t)
+    }
+  }, [tourOpen, step])
+
   // Llevar el elemento a la vista y medir
   useLayoutEffect(() => {
     if (!tourOpen) return
@@ -98,7 +133,7 @@ export function Tour() {
       }
     }
     measure()
-  }, [tourOpen, i, step, measure])
+  }, [tourOpen, i, step, measure, routeTick])
 
   useEffect(() => {
     if (!tourOpen) return

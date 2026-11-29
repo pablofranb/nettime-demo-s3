@@ -99,7 +99,7 @@ export default function Impuestos() {
     <>
       <PageHeader title="Hucha y ajustes" subtitle="Cuánto apartar para no llevarte sustos, tus gastos fijos y tu plantilla de gastos." />
 
-      <Card aria-labelledby="plantilla" className="mb-4">
+      <Card aria-labelledby="plantilla" data-tour="plantilla" className="mb-4">
         <CardTitle id="plantilla"><span className="inline-flex items-center gap-2"><Zap className="size-5 text-expense" aria-hidden /> Mi plantilla de gastos</span></CardTitle>
         <p className="mb-4 text-sm text-ink-2">Tus gastos habituales. Aparecen como «Gastos rápidos» en el resumen y en movimientos: un toque y quedan apuntados con la fecha de hoy.</p>
         <TemplateManager />
