@@ -14,6 +14,8 @@ import { TEAM, initials } from '../lib/team'
  * Vacío = se muestra el aviso de "próximamente".
  */
 export const VIDEO_URL = 'video-nettime.mp4'
+/** Presentación del Sprint 3 (otro repositorio de GitHub Pages) */
+export const PRESENTACION_URL = 'https://pablofranb.github.io/nettime-presentacion/sprint3/'
 
 const APP_URL = '#/resumen'
 
@@ -296,6 +298,7 @@ export default function Landing() {
             <button type="button" onClick={() => goTo('solucion')} className="hidden rounded-full px-3 py-1.5 text-white/75 hover:text-white sm:block">Cómo te ayuda</button>
             <button type="button" onClick={() => goTo('video')} className="hidden rounded-full px-3 py-1.5 text-white/75 hover:text-white sm:block">Vídeo</button>
             <button type="button" onClick={() => goTo('equipo')} className="hidden rounded-full px-3 py-1.5 text-white/75 hover:text-white sm:block">Equipo</button>
+            <a href={PRESENTACION_URL} target="_blank" rel="noopener noreferrer" className="hidden rounded-full px-3 py-1.5 text-white/75 hover:text-white md:block">Presentación</a>
             <a href={APP_URL} className="ml-1 rounded-full bg-mint px-4 py-1.5 font-semibold text-ink hover:bg-[#98ebc0]">Probar</a>
           </nav>
         </div>
@@ -507,6 +510,13 @@ export default function Landing() {
             </div>
             <div className="reveal mt-10 overflow-hidden rounded-3xl shadow-2xl ring-1 ring-white/15">
               <Video />
+            </div>
+            <div className="reveal mt-10 flex flex-col items-center gap-3">
+              <a href={PRESENTACION_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/15">
+                Ver la presentación del Sprint 3
+                <span aria-hidden>→</span>
+              </a>
+              <p className="text-sm text-white/55">Problema, competencia, validación con taxistas y próximos pasos.</p>
             </div>
           </div>
         </section>
