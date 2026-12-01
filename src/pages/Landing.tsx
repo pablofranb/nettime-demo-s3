@@ -518,6 +518,9 @@ export default function Landing() {
               <Eyebrow>El equipo</Eyebrow>
               <h2 className="mt-4 text-4xl leading-tight font-semibold sm:text-5xl">Quién está detrás.</h2>
             </div>
+            <figure className="reveal mx-auto mt-12 max-w-4xl overflow-hidden rounded-3xl shadow-[0_30px_70px_-40px_rgba(16,32,26,.45)]">
+              <img src={`${import.meta.env.BASE_URL}equipo/equipo.jpg`} alt="Foto del equipo de NetTime" loading="lazy" className="aspect-[1600/990] w-full object-cover" />
+            </figure>
             <ul className="mt-14 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-5 [&>li:last-child]:col-span-2 sm:[&>li:last-child]:col-span-1">
               {TEAM.map((m, i) => <Member key={m.name} {...m} i={i} />)}
             </ul>
